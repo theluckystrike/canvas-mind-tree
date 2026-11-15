@@ -1,0 +1,11 @@
+{
+	"id": "canvas-mind-tree",
+	"name": "Canvas Mind Tree",
+	"version": "1.0.0",
+	"minAppVersion": "1.13.4",
+	"description": "Build a mind map on any canvas with the keyboard, with child and sibling cards and a tidy tree layout.",
+	"author": "Michael Lip",
+	"authorUrl": "https://github.com/theluckystrike",
+	"fundingUrl": "https://github.com/sponsors/theluckystrike",
+	"isDesktopOnly": false
+}

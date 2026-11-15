@@ -1,0 +1,68 @@
+[
+	{
+		"feature": "keys",
+		"caption": "Tab added three child cards to the root, each with the colour of the root.",
+		"note": "Start.canvas",
+		"eval": "(async () => { const p=app.plugins.plugins['canvas-mind-tree']; const w=ms=>new Promise(r=>setTimeout(r,ms)); await w(400); const h=p.canvas(); const c=app.workspace.getMostRecentLeaf().view.canvas; const add=async(from,kind,text)=>{h.stopEditing(); await w(150); h.select(from); p.add(h,kind); await w(300); const id=h.selectedIds()[0]; h.stopEditing(); await w(150); const d=h.getData(); d.nodes.find(n=>n.id===id).text=text; h.setData(d); await w(100); return id;}; const fit=async()=>{ if (typeof c.zoomToFit==='function') c.zoomToFit(); await w(400); }; const a=await add('root','child','Where to stay'); await add(a,'sibling','What to eat'); const b=await add(a,'sibling','Day trips'); await add(b,'child','Sintra'); h.select(b); await fit(); return h.getData().nodes.length; })()"
+	},
+	{
+		"feature": "commands",
+		"caption": "The commands of Canvas Mind Tree in the command palette.",
+		"note": "Messy.canvas",
+		"eval": "(async () => { await new Promise(r=>setTimeout(r,400)); const m=app.internalPlugins.getPluginById('command-palette').instance.modal; m.close(); await new Promise(r=>setTimeout(r,200)); m.open(); let i=null; for (let k=0;k<30 && !(i=m.inputEl ?? document.querySelector('.prompt-input'));k++) await new Promise(r=>setTimeout(r,100)); if (!i) throw new Error('no palette'); i.value='Canvas Mind Tree'; i.dispatchEvent(new Event('input')); await new Promise(r=>setTimeout(r,400)); return document.querySelectorAll('.suggestion-item').length; })()",
+		"after": "(async () => { app.internalPlugins.getPluginById('command-palette').instance.modal.close(); return 'ok'; })()"
+	},
+	{
+		"feature": "placement",
+		"caption": "New child cards go below a card in the way and take the red colour of the parent.",
+		"note": "Placement.canvas",
+		"eval": "(async () => { const p=app.plugins.plugins['canvas-mind-tree']; const w=ms=>new Promise(r=>setTimeout(r,ms)); await w(400); const h=p.canvas(); const c=app.workspace.getMostRecentLeaf().view.canvas; const add=async(from,kind,text)=>{h.stopEditing(); await w(150); h.select(from); p.add(h,kind); await w(300); const id=h.selectedIds()[0]; h.stopEditing(); await w(150); const d=h.getData(); d.nodes.find(n=>n.id===id).text=text; h.setData(d); await w(100); return id;}; const fit=async()=>{ if (typeof c.zoomToFit==='function') c.zoomToFit(); await w(400); }; const a=await add('root','child','Tomatoes'); await add(a,'sibling','Herbs'); await add(a,'sibling','Compost'); h.select('root'); await fit(); return h.getData().nodes.length; })()"
+	},
+	{
+		"feature": "tidy",
+		"caption": "A messy tree after the command Tidy this tree, from left to right. The orange note outside the tree stays.",
+		"note": "Messy.canvas",
+		"eval": "(async () => { const p=app.plugins.plugins['canvas-mind-tree']; const w=ms=>new Promise(r=>setTimeout(r,ms)); await w(400); const h=p.canvas(); const c=app.workspace.getMostRecentLeaf().view.canvas; const add=async(from,kind,text)=>{h.stopEditing(); await w(150); h.select(from); p.add(h,kind); await w(300); const id=h.selectedIds()[0]; h.stopEditing(); await w(150); const d=h.getData(); d.nodes.find(n=>n.id===id).text=text; h.setData(d); await w(100); return id;}; const fit=async()=>{ if (typeof c.zoomToFit==='function') c.zoomToFit(); await w(400); }; h.select('a'); p.tidyTree(h,'right'); await w(300); await fit(); return 'ok'; })()"
+	},
+	{
+		"feature": "collapse",
+		"caption": "The branch Channels is collapsed, with a mark on its side.",
+		"note": "Messy.canvas",
+		"eval": "(async () => { const p=app.plugins.plugins['canvas-mind-tree']; const w=ms=>new Promise(r=>setTimeout(r,ms)); await w(400); const h=p.canvas(); const c=app.workspace.getMostRecentLeaf().view.canvas; const add=async(from,kind,text)=>{h.stopEditing(); await w(150); h.select(from); p.add(h,kind); await w(300); const id=h.selectedIds()[0]; h.stopEditing(); await w(150); const d=h.getData(); d.nodes.find(n=>n.id===id).text=text; h.setData(d); await w(100); return id;}; const fit=async()=>{ if (typeof c.zoomToFit==='function') c.zoomToFit(); await w(400); }; h.select('a'); p.tidyTree(h,'right'); await w(300); h.select('b'); p.toggleCollapse(h); await w(300); await fit(); return JSON.stringify(p.settings.collapsed); })()",
+		"after": "(async () => { const p=app.plugins.plugins['canvas-mind-tree']; p.settings.collapsed={}; await p.saveSettings(); return 'ok'; })()"
+	},
+	{
+		"feature": "pro-radial",
+		"caption": "Pro radial layout with colours by depth.",
+		"note": "Messy.canvas",
+		"eval": "(async () => { const p=app.plugins.plugins['canvas-mind-tree']; const w=ms=>new Promise(r=>setTimeout(r,ms)); await w(400); const h=p.canvas(); const c=app.workspace.getMostRecentLeaf().view.canvas; const add=async(from,kind,text)=>{h.stopEditing(); await w(150); h.select(from); p.add(h,kind); await w(300); const id=h.selectedIds()[0]; h.stopEditing(); await w(150); const d=h.getData(); d.nodes.find(n=>n.id===id).text=text; h.setData(d); await w(100); return id;}; const fit=async()=>{ if (typeof c.zoomToFit==='function') c.zoomToFit(); await w(400); }; p.pro.opts.http = async () => ({ status: 200, json: { data: { viewer: { login: 'demo-reader' }, user: { sponsorshipForViewerAsSponsor: { isActive: true, isOneTimePayment: false, tier: { name: '$5 a month', monthlyPriceInCents: 500 } } } } } }); app.secretStorage.setSecret('canvas-mind-tree-github-token', 'gho_' + '0'.repeat(36)); await p.pro.refreshNow(); if (!p.pro.isPro()) throw new Error('pro off'); const d0=h.getData(); d0.nodes=d0.nodes.filter(n=>n.id!=='x'); h.setData(d0); await w(200); h.select('root'); p.tidyTree(h,'radial'); await w(300); p.colorTree(h); await w(300); await fit(); return 'ok'; })()",
+		"after": "(async () => { const p=app.plugins.plugins['canvas-mind-tree']; p.pro.signOut(); return 'ok'; })()"
+	},
+	{
+		"feature": "canvas-mind-tree",
+		"caption": "Tab and Enter grow a tree, then the tidy command lays it out.",
+		"frames": [
+			{
+				"note": "Start.canvas",
+				"eval": "(async () => { const p=app.plugins.plugins['canvas-mind-tree']; const w=ms=>new Promise(r=>setTimeout(r,ms)); await w(400); const h=p.canvas(); const c=app.workspace.getMostRecentLeaf().view.canvas; const add=async(from,kind,text)=>{h.stopEditing(); await w(150); h.select(from); p.add(h,kind); await w(300); const id=h.selectedIds()[0]; h.stopEditing(); await w(150); const d=h.getData(); d.nodes.find(n=>n.id===id).text=text; h.setData(d); await w(100); return id;}; const fit=async()=>{ if (typeof c.zoomToFit==='function') c.zoomToFit(); await w(400); }; h.select('root'); await fit(); return 'ok'; })()",
+				"hold": 1000
+			},
+			{
+				"eval": "(async () => { const p=app.plugins.plugins['canvas-mind-tree']; const w=ms=>new Promise(r=>setTimeout(r,ms)); await w(400); const h=p.canvas(); const c=app.workspace.getMostRecentLeaf().view.canvas; const add=async(from,kind,text)=>{h.stopEditing(); await w(150); h.select(from); p.add(h,kind); await w(300); const id=h.selectedIds()[0]; h.stopEditing(); await w(150); const d=h.getData(); d.nodes.find(n=>n.id===id).text=text; h.setData(d); await w(100); return id;}; const fit=async()=>{ if (typeof c.zoomToFit==='function') c.zoomToFit(); await w(400); }; const a=await add('root','child','Where to stay'); h.select(a); return 'ok'; })()",
+				"hold": 900
+			},
+			{
+				"eval": "(async () => { const p=app.plugins.plugins['canvas-mind-tree']; const w=ms=>new Promise(r=>setTimeout(r,ms)); await w(400); const h=p.canvas(); const c=app.workspace.getMostRecentLeaf().view.canvas; const add=async(from,kind,text)=>{h.stopEditing(); await w(150); h.select(from); p.add(h,kind); await w(300); const id=h.selectedIds()[0]; h.stopEditing(); await w(150); const d=h.getData(); d.nodes.find(n=>n.id===id).text=text; h.setData(d); await w(100); return id;}; const fit=async()=>{ if (typeof c.zoomToFit==='function') c.zoomToFit(); await w(400); }; const a=h.selectedIds()[0]; await add(a,'sibling','What to eat'); return 'ok'; })()",
+				"hold": 900
+			},
+			{
+				"eval": "(async () => { const p=app.plugins.plugins['canvas-mind-tree']; const w=ms=>new Promise(r=>setTimeout(r,ms)); await w(400); const h=p.canvas(); const c=app.workspace.getMostRecentLeaf().view.canvas; const add=async(from,kind,text)=>{h.stopEditing(); await w(150); h.select(from); p.add(h,kind); await w(300); const id=h.selectedIds()[0]; h.stopEditing(); await w(150); const d=h.getData(); d.nodes.find(n=>n.id===id).text=text; h.setData(d); await w(100); return id;}; const fit=async()=>{ if (typeof c.zoomToFit==='function') c.zoomToFit(); await w(400); }; const a=h.selectedIds()[0]; const b=await add(a,'sibling','Day trips'); await add(b,'child','Sintra'); await fit(); return 'ok'; })()",
+				"hold": 1200
+			},
+			{
+				"eval": "(async () => { const p=app.plugins.plugins['canvas-mind-tree']; const w=ms=>new Promise(r=>setTimeout(r,ms)); await w(400); const h=p.canvas(); const c=app.workspace.getMostRecentLeaf().view.canvas; const add=async(from,kind,text)=>{h.stopEditing(); await w(150); h.select(from); p.add(h,kind); await w(300); const id=h.selectedIds()[0]; h.stopEditing(); await w(150); const d=h.getData(); d.nodes.find(n=>n.id===id).text=text; h.setData(d); await w(100); return id;}; const fit=async()=>{ if (typeof c.zoomToFit==='function') c.zoomToFit(); await w(400); }; h.select('root'); p.tidyTree(h,'right'); await w(300); await fit(); return 'ok'; })()",
+				"hold": 2000
+			}
+		]
+	}
+]

@@ -1,0 +1,145 @@
+{
+ "slug": "canvas-mind-tree",
+ "module": "canvas-mind-tree/src/ops",
+ "function": "keyAction",
+ "note": "Each case names its function in fn. keyAction, copyColor and sides live in src/ops.ts. A name that starts with a number is the Free item of BRIEF.md that it checks.",
+ "cases": [
+  {
+   "name": "1 Tab on a selected card adds a child",
+   "fn": "keyAction",
+   "args": [
+    {
+     "key": "Tab",
+     "mod": false,
+     "alt": false,
+     "shift": false,
+     "inCanvas": true,
+     "editing": false,
+     "selected": 1,
+     "enabled": true
+    }
+   ],
+   "expected": "child"
+  },
+  {
+   "name": "1 Enter on a selected card adds a sibling",
+   "fn": "keyAction",
+   "args": [
+    {
+     "key": "Enter",
+     "mod": false,
+     "alt": false,
+     "shift": false,
+     "inCanvas": true,
+     "editing": false,
+     "selected": 1,
+     "enabled": true
+    }
+   ],
+   "expected": "sibling"
+  },
+  {
+   "name": "2 Mod+Enter in edit mode ends the edit and adds a sibling",
+   "fn": "keyAction",
+   "args": [
+    {
+     "key": "Enter",
+     "mod": true,
+     "alt": false,
+     "shift": false,
+     "inCanvas": true,
+     "editing": true,
+     "selected": 1,
+     "enabled": true
+    }
+   ],
+   "expected": "finish-and-sibling"
+  },
+  {
+   "name": "5 Tab in edit mode stays with Obsidian",
+   "fn": "keyAction",
+   "args": [
+    {
+     "key": "Tab",
+     "mod": false,
+     "alt": false,
+     "shift": false,
+     "inCanvas": true,
+     "editing": true,
+     "selected": 1,
+     "enabled": true
+    }
+   ],
+   "expected": null
+  },
+  {
+   "name": "5 keys outside a canvas stay with Obsidian",
+   "fn": "keyAction",
+   "args": [
+    {
+     "key": "Tab",
+     "mod": false,
+     "alt": false,
+     "shift": false,
+     "inCanvas": false,
+     "editing": false,
+     "selected": 1,
+     "enabled": true
+    }
+   ],
+   "expected": null
+  },
+  {
+   "name": "6 Alt+Left selects the parent",
+   "fn": "keyAction",
+   "args": [
+    {
+     "key": "ArrowLeft",
+     "mod": false,
+     "alt": true,
+     "shift": false,
+     "inCanvas": true,
+     "editing": false,
+     "selected": 1,
+     "enabled": true
+    }
+   ],
+   "expected": "parent"
+  },
+  {
+   "name": "4 a preset colour is copied",
+   "fn": "copyColor",
+   "args": [
+    "3"
+   ],
+   "expected": "3"
+  },
+  {
+   "name": "4 a hex colour is copied",
+   "fn": "copyColor",
+   "args": [
+    "#a1b2c3"
+   ],
+   "expected": "#a1b2c3"
+  },
+  {
+   "name": "4 a bad colour is not copied",
+   "fn": "copyColor",
+   "args": [
+    "red"
+   ],
+   "expected": null
+  },
+  {
+   "name": "7 right to left edges leave the left side",
+   "fn": "sides",
+   "args": [
+    "left"
+   ],
+   "expected": {
+    "fromSide": "left",
+    "toSide": "right"
+   }
+  }
+ ]
+}

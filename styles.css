@@ -1,0 +1,10 @@
+/* Cards and edges of a collapsed branch. */
+.canvas-node.cmt-hidden,
+.cmt-hidden {
+	display: none;
+}
+
+/* A collapsed card shows a thick border on the side of its children. */
+.canvas-node.cmt-collapsed .canvas-node-container {
+	box-shadow: 6px 0 0 0 var(--interactive-accent);
+}

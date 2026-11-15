@@ -1,0 +1,186 @@
+{
+	"nodes": [
+		{
+			"id": "root",
+			"type": "text",
+			"text": "# Book launch",
+			"x": 0,
+			"y": 0,
+			"width": 250,
+			"height": 60,
+			"color": "5"
+		},
+		{
+			"id": "a",
+			"type": "text",
+			"text": "Audience",
+			"x": 420,
+			"y": -260,
+			"width": 250,
+			"height": 60
+		},
+		{
+			"id": "b",
+			"type": "text",
+			"text": "Channels",
+			"x": 360,
+			"y": 180,
+			"width": 250,
+			"height": 60
+		},
+		{
+			"id": "c",
+			"type": "text",
+			"text": "Timeline",
+			"x": -50,
+			"y": 320,
+			"width": 250,
+			"height": 60
+		},
+		{
+			"id": "a1",
+			"type": "text",
+			"text": "Readers of the first book",
+			"x": 800,
+			"y": -380,
+			"width": 250,
+			"height": 60
+		},
+		{
+			"id": "a2",
+			"type": "text",
+			"text": "Writing groups",
+			"x": 700,
+			"y": -120,
+			"width": 250,
+			"height": 60
+		},
+		{
+			"id": "b1",
+			"type": "text",
+			"text": "Newsletter",
+			"x": 820,
+			"y": 120,
+			"width": 250,
+			"height": 60
+		},
+		{
+			"id": "b2",
+			"type": "text",
+			"text": "Podcasts",
+			"x": 660,
+			"y": 360,
+			"width": 250,
+			"height": 60
+		},
+		{
+			"id": "b3",
+			"type": "text",
+			"text": "Local shops",
+			"x": 950,
+			"y": 300,
+			"width": 250,
+			"height": 60
+		},
+		{
+			"id": "c1",
+			"type": "text",
+			"text": "Draft in May",
+			"x": 300,
+			"y": 520,
+			"width": 250,
+			"height": 60
+		},
+		{
+			"id": "c2",
+			"type": "text",
+			"text": "Launch in June",
+			"x": -200,
+			"y": 560,
+			"width": 250,
+			"height": 60
+		},
+		{
+			"id": "x",
+			"type": "text",
+			"text": "Notes outside the tree",
+			"x": -420,
+			"y": -200,
+			"width": 250,
+			"height": 60,
+			"color": "2"
+		}
+	],
+	"edges": [
+		{
+			"id": "e-root-a",
+			"fromNode": "root",
+			"toNode": "a",
+			"fromSide": "right",
+			"toSide": "left"
+		},
+		{
+			"id": "e-root-b",
+			"fromNode": "root",
+			"toNode": "b",
+			"fromSide": "right",
+			"toSide": "left"
+		},
+		{
+			"id": "e-root-c",
+			"fromNode": "root",
+			"toNode": "c",
+			"fromSide": "right",
+			"toSide": "left"
+		},
+		{
+			"id": "e-a-a1",
+			"fromNode": "a",
+			"toNode": "a1",
+			"fromSide": "right",
+			"toSide": "left"
+		},
+		{
+			"id": "e-a-a2",
+			"fromNode": "a",
+			"toNode": "a2",
+			"fromSide": "right",
+			"toSide": "left"
+		},
+		{
+			"id": "e-b-b1",
+			"fromNode": "b",
+			"toNode": "b1",
+			"fromSide": "right",
+			"toSide": "left"
+		},
+		{
+			"id": "e-b-b2",
+			"fromNode": "b",
+			"toNode": "b2",
+			"fromSide": "right",
+			"toSide": "left"
+		},
+		{
+			"id": "e-b-b3",
+			"fromNode": "b",
+			"toNode": "b3",
+			"fromSide": "right",
+			"toSide": "left"
+		},
+		{
+			"id": "e-c-c1",
+			"fromNode": "c",
+			"toNode": "c1",
+			"fromSide": "right",
+			"toSide": "left"
+		},
+		{
+			"id": "e-c-c2",
+			"fromNode": "c",
+			"toNode": "c2",
+			"fromSide": "right",
+			"toSide": "left"
+		}
+	]
+}

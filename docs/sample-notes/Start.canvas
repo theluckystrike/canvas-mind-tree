@@ -1,0 +1,15 @@
+{
+	"nodes": [
+		{
+			"id": "root",
+			"type": "text",
+			"text": "# Trip to Lisbon",
+			"x": 0,
+			"y": 0,
+			"width": 250,
+			"height": 60,
+			"color": "4"
+		}
+	],
+	"edges": []
+}
