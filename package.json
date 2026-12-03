@@ -1,6 +1,6 @@
 {
 	"name": "canvas-mind-tree",
-	"version": "1.0.2",
+	"version": "1.0.3",
 	"private": true,
 	"description": "Build a mind map on any canvas with the keyboard, with child and sibling cards and a tidy tree layout.",
 	"main": "main.js",
