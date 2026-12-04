@@ -46,9 +46,9 @@ export interface Forest {
 
 /** Takes canvas data that can be broken or partial and gives clean arrays. */
 export function cleanData(raw: unknown): CData {
-	const r = (raw ?? {}) as { nodes?: unknown; edges?: unknown };
-	const nodes = Array.isArray(r.nodes) ? (r.nodes as CNode[]).filter((n) => n && typeof n.id === 'string') : [];
-	const edges = Array.isArray(r.edges) ? (r.edges as CEdge[]).filter((e) => e && typeof e.id === 'string' && typeof e.fromNode === 'string' && typeof e.toNode === 'string') : [];
+	const r = (raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}) as { nodes?: unknown; edges?: unknown };
+	const nodes = Array.isArray(r.nodes) ? (r.nodes as CNode[]).filter((n) => n && typeof n === 'object' && typeof n.id === 'string') : [];
+	const edges = Array.isArray(r.edges) ? (r.edges as CEdge[]).filter((e) => e && typeof e === 'object' && typeof e.id === 'string' && typeof e.fromNode === 'string' && typeof e.toNode === 'string') : [];
 	return { ...(r as object), nodes, edges };
 }
 
@@ -70,11 +70,14 @@ function isAncestorOrSelf(parent: Map<string, string>, a: string, b: string): bo
  */
 export function buildForest(data: CData): Forest {
 	const nodes = new Map<string, CNode>();
-	for (const n of data.nodes) if (n.type !== 'group') nodes.set(n.id, n);
+	const nodeList = Array.isArray(data?.nodes) ? data.nodes : [];
+	const edgeList = Array.isArray(data?.edges) ? data.edges : [];
+	for (const n of nodeList) if (n && typeof n.id === 'string' && n.type !== 'group') nodes.set(n.id, n);
 	const parent = new Map<string, string>();
 	const children = new Map<string, string[]>();
 	const parentEdge = new Map<string, string>();
-	for (const e of data.edges) {
+	for (const e of edgeList) {
+		if (!e) continue;
 		const from = e.fromNode;
 		const to = e.toNode;
 		if (!nodes.has(from) || !nodes.has(to) || from === to) continue;
@@ -128,22 +131,30 @@ export function subtree(f: Forest, id: string): string[] {
 	return out;
 }
 
+function finiteNum(v: unknown): number {
+	return typeof v === 'number' && Number.isFinite(v) ? v : 0;
+}
+
 /** Children of a card, sorted along the axis where siblings line up. */
 export function orderedChildren(f: Forest, id: string, axis: 'x' | 'y'): string[] {
 	const kids = [...(f.children.get(id) ?? [])];
 	return kids.sort((a, b) => {
-		const na = f.nodes.get(a)!;
-		const nb = f.nodes.get(b)!;
-		const ca = axis === 'y' ? na.y + na.height / 2 : na.x + na.width / 2;
-		const cb = axis === 'y' ? nb.y + nb.height / 2 : nb.x + nb.width / 2;
+		const na = f.nodes.get(a);
+		const nb = f.nodes.get(b);
+		const ca = axis === 'y' ? finiteNum(na?.y) + finiteNum(na?.height) / 2 : finiteNum(na?.x) + finiteNum(na?.width) / 2;
+		const cb = axis === 'y' ? finiteNum(nb?.y) + finiteNum(nb?.height) / 2 : finiteNum(nb?.x) + finiteNum(nb?.width) / 2;
 		return ca - cb;
 	});
 }
 
 /** A short label of a card for outlines and file names. */
 export function nodeLabel(n: CNode): string {
-	if (n.type === 'text') return (n.text ?? '').split('\n').find((l) => l.trim() !== '')?.replace(/^#+\s*/, '').trim() ?? '';
-	if (n.type === 'file') return n.file ? `[[${n.file.replace(/\.md$/, '')}]]` : '';
-	if (n.type === 'link') return n.url ?? '';
-	return n.label ?? '';
+	if (!n) return '';
+	if (n.type === 'text') {
+		const text = typeof n.text === 'string' ? n.text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n') : '';
+		return text.split('\n').find((l) => l.trim() !== '')?.replace(/^#+\s*/, '').trim() ?? '';
+	}
+	if (n.type === 'file') return typeof n.file === 'string' && n.file ? `[[${n.file.replace(/\\/g, '/').replace(/\.md$/i, '')}]]` : '';
+	if (n.type === 'link') return typeof n.url === 'string' ? n.url : '';
+	return typeof n.label === 'string' ? n.label : '';
 }

@@ -58,4 +58,18 @@ describe('buildForest', () => {
 		expect(nodeLabel(node('a', 0, 0, { type: 'file', file: 'Notes/Plan.md' }))).toBe('[[Notes/Plan]]');
 		expect(nodeLabel(node('a', 0, 0, { type: 'link', url: 'https://a.com' }))).toBe('https://a.com');
 	});
+
+	it('handles null, primitive, BOM, CRLF, Windows paths, and NaN coordinates safely', () => {
+		expect(cleanData('not-an-object')).toEqual({ nodes: [], edges: [] });
+		expect(cleanData([1, 2, 3])).toEqual({ nodes: [], edges: [] });
+		expect(buildForest(null as unknown as { nodes: []; edges: [] }).roots).toEqual([]);
+		expect(nodeLabel(null as unknown as ReturnType<typeof node>)).toBe('');
+		expect(nodeLabel(node('a', 0, 0, { text: '\uFEFF# BOM title\r\nsecond' }))).toBe('BOM title');
+		expect(nodeLabel(node('a', 0, 0, { type: 'file', file: 'Notes\\Sub\\Plan.MD' }))).toBe('[[Notes/Sub/Plan]]');
+		const f = buildForest({
+			nodes: [node('R'), node('NaNCard', 0, Number.NaN), node('ValidCard', 0, 100)],
+			edges: [edge('R', 'NaNCard'), edge('R', 'ValidCard')],
+		});
+		expect(orderedChildren(f, 'R', 'y')).toEqual(['NaNCard', 'ValidCard']);
+	});
 });

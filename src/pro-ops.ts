@@ -8,10 +8,11 @@ export const DEPTH_THEME = ['1', '2', '3', '4', '5', '6'];
 
 /** Gives each card of the tree the colour of its depth. Cards outside the tree keep their colour. */
 export function depthColors(data: CData, root: string, theme: readonly string[] = DEPTH_THEME): CData {
-	if (theme.length === 0) return data;
+	const palette: readonly string[] = Array.isArray(theme) ? theme : [];
+	if (palette.length === 0) return data;
 	const f = buildForest(data);
 	const ids = new Set(subtree(f, root));
-	return { ...data, nodes: data.nodes.map((n) => (ids.has(n.id) ? { ...n, color: theme[depthOf(f, n.id) % theme.length]! } : n)) };
+	return { ...data, nodes: data.nodes.map((n) => (ids.has(n.id) ? { ...n, color: palette[depthOf(f, n.id) % palette.length]! } : n)) };
 }
 
 /** The branch as a Markdown list, one item for each card, two spaces for each depth. */
@@ -34,8 +35,9 @@ interface Item {
 
 /** Headings and list items of a note. Front matter and code blocks are skipped. */
 export function outlineItems(md: string): Item[] {
+	if (typeof md !== 'string' || md.length === 0) return [];
 	const items: Item[] = [];
-	const lines = md.replace(/\r\n?/g, '\n').split('\n');
+	const lines = md.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n');
 	let i = 0;
 	if (lines[0] === '---') {
 		const end = lines.indexOf('---', 1);
@@ -133,8 +135,13 @@ export function splitBranch(data: CData, id: string, newPath: string, newId: (ta
 	return { kept, moved, link: linkId };
 }
 
+const WINDOWS_RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
+
 /** A file name for a branch canvas, from the card text. */
 export function branchFileName(label: string): string {
-	const clean = label.replace(/\[\[|\]\]/g, '').replace(/[\\/:*?"<>|#^[\]]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+	const raw = typeof label === 'string' ? label : '';
+	// eslint-disable-next-line no-control-regex -- Strip C0 controls and DEL for cross-platform file names.
+	let clean = raw.replace(/^\uFEFF/, '').replace(/\[\[|\]\]/g, '').replace(/[\\/:*?"<>|#^[\]\x00-\x1f\x7f]/g, ' ').replace(/\s+/g, ' ').trim().replace(/[. ]+$/g, '').slice(0, 60).trim();
+	if (WINDOWS_RESERVED.test(clean)) clean = `_${clean}`;
 	return `${clean || 'Branch'}.canvas`;
 }

@@ -54,5 +54,20 @@ describe('Pro operations', () => {
 	it('makes a safe file name', () => {
 		expect(branchFileName('[[a/b]]: c?')).toBe('a b c.canvas');
 		expect(branchFileName('')).toBe('Branch.canvas');
+		expect(branchFileName(null as unknown as string)).toBe('Branch.canvas');
+		expect(branchFileName('\uFEFFCON')).toBe('_CON.canvas');
+		expect(branchFileName('trailing...  ')).toBe('trailing.canvas');
+	});
+
+	it('handles BOM, CRLF, null markdown, and empty theme safely', () => {
+		expect(outlineItems(null as unknown as string)).toEqual([]);
+		expect(outlineItems('')).toEqual([]);
+		const md = '\uFEFF---\r\ntags: a\r\n---\r\n# Heading\r\n- item\r\n';
+		expect(outlineItems(md)).toEqual([
+			{ text: 'Heading', level: 1 },
+			{ text: 'item', level: 2 },
+		]);
+		const data = sample();
+		expect(depthColors(data, 'R', null as unknown as string[])).toBe(data);
 	});
 });

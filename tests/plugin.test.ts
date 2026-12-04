@@ -185,6 +185,22 @@ describe('CanvasMindTreePlugin', () => {
 		plugin.add(fake, 'child');
 		expect(fake.writes).toBe(0);
 	});
+
+	it('cancels pending finish-and-sibling and cleans up state on onunload', async () => {
+		vi.useFakeTimers();
+		try {
+			const { plugin, fake } = await setup();
+			fake.editing = true;
+			const pending = plugin.runKey(fake, 'finish-and-sibling');
+			plugin.onunload();
+			await vi.advanceTimersByTimeAsync(100);
+			await pending;
+			expect(fake.writes).toBe(0);
+			expect(plugin.pro).toBeNull();
+		} finally {
+			vi.useRealTimers();
+		}
+	});
 });
 
 describe('adapter', () => {

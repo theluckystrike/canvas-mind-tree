@@ -85,6 +85,16 @@ describe('freeSlot', () => {
 		expect(nodes.filter((n) => n.type !== 'group').some((n) => overlaps(r, n))).toBe(false);
 		expect(r.x).toBe(0);
 	});
+
+	it('handles NaN and negative gaps or margins safely in tidy, freeSlot, and overlaps', () => {
+		const f = buildForest(sample());
+		const pos = tidy(f, 'R', 'right', { h: Number.NaN, v: -20 });
+		expect(Number.isFinite(pos.get('A')!.x)).toBe(true);
+		expect(Number.isFinite(pos.get('A')!.y)).toBe(true);
+		const r = freeSlot([node('A', 0, 0)], { x: 0, y: 0, width: 100, height: 40 }, 'y', Number.NaN);
+		expect(Number.isFinite(r.y)).toBe(true);
+		expect(overlaps({ x: 0, y: 0, width: 10, height: 10 }, { x: 5, y: 5, width: 10, height: 10 }, Number.NaN)).toBe(true);
+	});
 });
 
 describe('fitEdgeSides', () => {

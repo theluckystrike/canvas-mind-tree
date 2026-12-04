@@ -25,6 +25,7 @@ class NotePicker extends FuzzySuggestModal<TFile> {
 	constructor(
 		app: App,
 		private readonly pick: (file: TFile) => void,
+		private readonly onClosed?: () => void,
 	) {
 		super(app);
 		this.setPlaceholder('Pick a note to build a tree from its headings and lists');
@@ -37,6 +38,10 @@ class NotePicker extends FuzzySuggestModal<TFile> {
 	}
 	onChooseItem(item: TFile): void {
 		this.pick(item);
+	}
+	onClose(): void {
+		this.onClosed?.();
+		super.onClose();
 	}
 }
 
@@ -51,6 +56,8 @@ export default class CanvasMindTreePlugin extends Plugin {
 	private settingTab: CanvasMindTreeSettingTab | null = null;
 	/** Adds the key handler to the focused card iframe. */
 	private checkFrames: () => void = () => undefined;
+	private stopped = false;
+	private pickers = new Set<NotePicker>();
 
 	async onload(): Promise<void> {
 		await this.loadSettings();
@@ -101,13 +108,30 @@ export default class CanvasMindTreePlugin extends Plugin {
 		);
 
 		this.app.workspace.onLayoutReady(() => {
+			if (this.stopped) return;
 			void pro.refresh();
 			this.registerInterval(window.setInterval(() => void pro.refresh(), PRO_TICK_MS));
 		});
 	}
 
 	onunload(): void {
-		clearMarks(this.app.workspace.containerEl.doc);
+		this.stopped = true;
+		for (const picker of this.pickers) {
+			try {
+				picker.close();
+			} catch {
+				/* ignore */
+			}
+		}
+		this.pickers.clear();
+		try {
+			clearMarks(this.app.workspace.containerEl.doc);
+		} catch {
+			/* ignore */
+		}
+		this.settingTab = null;
+		this.pro = null;
+		this.checkFrames = () => undefined;
 		resetPro();
 	}
 
@@ -213,6 +237,7 @@ export default class CanvasMindTreePlugin extends Plugin {
 		if (action === 'finish-and-sibling') {
 			h.stopEditing();
 			await new Promise<void>((resolve) => window.setTimeout(resolve, EDIT_END_MS));
+			if (this.stopped) return;
 			return this.add(h, 'sibling');
 		}
 		this.move(h, MOVES[action]!);
@@ -293,16 +318,18 @@ export default class CanvasMindTreePlugin extends Plugin {
 
 	private async uniquePath(dir: string, name: string): Promise<string> {
 		const dot = name.lastIndexOf('.');
-		const base = name.slice(0, dot);
-		const ext = name.slice(dot);
-		for (let i = 0; ; i++) {
+		const base = dot > 0 ? name.slice(0, dot) : name;
+		const ext = dot > 0 ? name.slice(dot) : '';
+		for (let i = 0; i < 10000; i++) {
 			const p = normalizePath(`${dir ? `${dir}/` : ''}${base}${i === 0 ? '' : ` ${i}`}${ext}`);
 			if (!(await this.app.vault.adapter.exists(p))) return p;
 		}
+		throw new Error('Could not find an available file path.');
 	}
 
 	private folderOf(path: string): string {
-		return path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
+		const p = typeof path === 'string' ? path.replace(/\\/g, '/') : '';
+		return p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : '';
 	}
 
 	async exportOutline(h: CanvasHandle): Promise<void> {
@@ -318,7 +345,15 @@ export default class CanvasMindTreePlugin extends Plugin {
 
 	private pickNote(h: CanvasHandle): void {
 		if (!this.writable(h)) return;
-		new NotePicker(this.app, (file) => void this.treeFromNote(h, file)).open();
+		const picker = new NotePicker(
+			this.app,
+			(file) => void this.treeFromNote(h, file),
+			() => {
+				this.pickers.delete(picker);
+			},
+		);
+		this.pickers.add(picker);
+		picker.open();
 	}
 
 	async treeFromNote(h: CanvasHandle, file: TFile): Promise<void> {

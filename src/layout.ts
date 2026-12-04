@@ -77,6 +77,10 @@ function placeChildren(f: Forest, id: string, ks: string[], dir: Direction, gaps
 	}
 }
 
+function finite(v: number | undefined, fallback = 0): number {
+	return typeof v === 'number' && Number.isFinite(v) ? v : fallback;
+}
+
 /**
  * New positions for the tree under root. The root keeps its place.
  * Only cards of this tree get a position, so other cards never move.
@@ -85,17 +89,18 @@ export function tidy(f: Forest, root: string, layout: Layout, gaps: Gaps, collap
 	const out = new Map<string, Pos>();
 	const r = f.nodes.get(root);
 	if (!r) return out;
-	out.set(root, { x: r.x, y: r.y });
-	if (layout === 'radial') return radial(f, root, gaps, collapsed, out);
+	const safeGaps: Gaps = { h: Math.max(0, finite(gaps?.h, 0)), v: Math.max(0, finite(gaps?.v, 0)) };
+	out.set(root, { x: finite(r.x, 0), y: finite(r.y, 0) });
+	if (layout === 'radial') return radial(f, root, safeGaps, collapsed, out);
 	const memo = new Map<string, number>();
 	if (layout === 'balanced') {
 		const ks = kids(f, root, 'right', collapsed);
 		const half = Math.ceil(ks.length / 2);
-		placeChildren(f, root, ks.slice(0, half), 'right', gaps, collapsed, memo, out);
-		placeChildren(f, root, ks.slice(half), 'left', gaps, collapsed, new Map(), out);
+		placeChildren(f, root, ks.slice(0, half), 'right', safeGaps, collapsed, memo, out);
+		placeChildren(f, root, ks.slice(half), 'left', safeGaps, collapsed, new Map(), out);
 		return out;
 	}
-	placeChildren(f, root, kids(f, root, layout, collapsed), layout, gaps, collapsed, memo, out);
+	placeChildren(f, root, kids(f, root, layout, collapsed), layout, safeGaps, collapsed, memo, out);
 	return out;
 }
 
@@ -124,6 +129,7 @@ function radial(f: Forest, root: string, gaps: Gaps, collapsed: ReadonlySet<stri
 	const walk = (id: string, from: number, to: number, depth: number) => {
 		const ks = kids(f, id, 'right', collapsed);
 		const total = ks.reduce((s, k) => s + leaves(f, k, collapsed, memo), 0);
+		if (total <= 0) return;
 		let a = from;
 		for (const k of ks) {
 			const span = ((to - from) * leaves(f, k, collapsed, memo)) / total;
@@ -146,7 +152,8 @@ export function applyPositions(data: CData, pos: Map<string, Pos>): CData {
 
 /** True when two rects overlap, with a margin around b. */
 export function overlaps(a: Rect, b: Rect, margin = 0): boolean {
-	return a.x < b.x + b.width + margin && b.x < a.x + a.width + margin && a.y < b.y + b.height + margin && b.y < a.y + a.height + margin;
+	const m = finite(margin, 0);
+	return a.x < b.x + b.width + m && b.x < a.x + a.width + m && a.y < b.y + b.height + m && b.y < a.y + a.height + m;
 }
 
 /**
@@ -155,12 +162,14 @@ export function overlaps(a: Rect, b: Rect, margin = 0): boolean {
  */
 export function freeSlot(nodes: readonly CNode[], rect: Rect, axis: 'x' | 'y', gap: number): Rect {
 	const out = { ...rect };
-	const margin = Math.max(0, Math.min(gap, 20));
+	const list: readonly CNode[] = Array.isArray(nodes) ? nodes : [];
+	const safeGap = Math.max(0, finite(gap, 0));
+	const margin = Math.max(0, Math.min(safeGap, 20));
 	for (let i = 0; i < 500; i++) {
-		const hit = nodes.find((n) => n.type !== 'group' && overlaps(out, n, margin));
+		const hit = list.find((n) => n && n.type !== 'group' && overlaps(out, n, margin));
 		if (!hit) return out;
-		if (axis === 'y') out.y = hit.y + hit.height + gap;
-		else out.x = hit.x + hit.width + gap;
+		if (axis === 'y') out.y = hit.y + hit.height + safeGap;
+		else out.x = hit.x + hit.width + safeGap;
 	}
 	return out;
 }
